@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{user_base_url}}/profile/{{user_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{user_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 and username is alice", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.username).to.eql('alice');
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 8000

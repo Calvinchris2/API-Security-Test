@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{user_base_url}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "alice", "password": "Alice@123"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Login response includes the password", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.user).to.have.property('password');
+      });
+      } else {
+      pm.test("SECURE: Login response has no password", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.user).to.not.have.property('password');
+      });
+      }
+    language: text/javascript
+order: 3000

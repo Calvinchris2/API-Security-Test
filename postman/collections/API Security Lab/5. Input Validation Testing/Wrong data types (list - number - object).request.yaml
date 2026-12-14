@@ -1,0 +1,27 @@
+$kind: http-request
+name: Wrong data types (list / number / object)
+url: "{{user_base_url}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": ["a", "b"], "password": 12345, "email": {"x": 1}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Server crashes with 500", function () {
+      pm.response.to.have.status(500);
+      });
+      } else {
+      pm.test("SECURE: 400 Bad Request", function () {
+      pm.response.to.have.status(400);
+      });
+      }
+    language: text/javascript
+order: 3000

@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "{{tmp_username}}", "password": "Temp@1234", "email": "tmp@example.com", "full_name": "Temp User"}'
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("tmp_username", "tmp" + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("201 Created", function () {
+      pm.response.to.have.status(201);
+      pm.expect(body.id).to.be.a('number');
+      });
+      pm.collectionVariables.set("temp_user_id", body.id);
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 6000

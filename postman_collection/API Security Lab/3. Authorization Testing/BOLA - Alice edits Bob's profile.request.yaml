@@ -1,0 +1,29 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/profile/{{other_user_id}}"
+method: PUT
+headers:
+  Authorization: Bearer {{user_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email": "hacked@example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Alice changed Bob's email", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.email).to.eql('hacked@example.com');
+      });
+      } else {
+      pm.test("SECURE: 403 Forbidden", function () {
+      pm.response.to.have.status(403);
+      });
+      }
+    language: text/javascript
+order: 2000

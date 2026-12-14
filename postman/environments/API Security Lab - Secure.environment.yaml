@@ -1,0 +1,8 @@
+name: API Security Lab - Secure
+values:
+  - key: user_base_url
+    value: 'http://127.0.0.1:8080'
+    enabled: true
+  - key: admin_base_url
+    value: 'http://127.0.0.1:8081'
+    enabled: true

@@ -1,0 +1,27 @@
+$kind: http-request
+name: Weak token - does the JWT expire?
+url: "{{user_base_url}}/me"
+method: GET
+headers:
+  Authorization: Bearer {{user_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      const decode = t => { let s = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        return JSON.parse(atob(s + "=".repeat((4 - s.length % 4) % 4))); };
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Token has NO exp claim (valid forever)", function () {
+      pm.response.to.have.status(200);
+      pm.expect(decode(pm.variables.get('user_token'))).to.not.have.property('exp');
+      });
+      } else {
+      pm.test("SECURE: Token carries an exp claim", function () {
+      pm.response.to.have.status(200);
+      pm.expect(decode(pm.variables.get('user_token'))).to.have.property('exp');
+      });
+      }
+    language: text/javascript
+order: 3000

@@ -1,0 +1,28 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "admin", "password": "Admin@123"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("Status 200 and token returned", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.token).to.be.a('string');
+      });
+      pm.collectionVariables.set("admin_token", body.token);
+      pm.collectionVariables.set("admin_id", body.user.id);
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 3000

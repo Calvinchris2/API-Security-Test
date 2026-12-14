@@ -1,0 +1,26 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "{{tmp_username}}", "password": "Temp@1234"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 + token", function () {
+      pm.response.to.have.status(200);
+      });
+      pm.collectionVariables.set("temp_token", body.token);
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 7000

@@ -1,0 +1,7 @@
+$kind: http-request
+name: ""
+url: http://127.0.0.2:8080/search?q=ali
+method: GET
+queryParams:
+  q: ali
+order: 1000

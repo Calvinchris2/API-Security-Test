@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "n{{uniq}}", "password": null, "email": "n@example.com"}'
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set("uniq", Date.now() + "" + Math.floor(Math.random() * 1000));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Server crashes with 500", function () {
+      pm.response.to.have.status(500);
+      });
+      } else {
+      pm.test("SECURE: 400 Bad Request", function () {
+      pm.response.to.have.status(400);
+      });
+      }
+    language: text/javascript
+order: 2000

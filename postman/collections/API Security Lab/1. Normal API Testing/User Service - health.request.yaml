@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{user_base_url}}/health"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 OK", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.status).to.eql('ok');
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 1000

@@ -1,0 +1,14 @@
+$kind: collection
+description: "Run folders top to bottom (Collection Runner). Select the 'API Security Lab - Vulnerable' or '- Secure' environment. Tests PASS when the application behaves as expected for that mode: in Vulnerable mode a green test proves the vulnerability exists; in Secure mode it proves the fix works."
+variables:
+  mode: vulnerable
+  user_base_url: http://127.0.0.2:8080
+  admin_base_url: http://127.0.0.2:8081
+  user_token: ""
+  admin_token: ""
+  user_id: "2"
+  other_user_id: "3"
+  admin_id: "1"
+  temp_user_id: ""
+  temp_token: ""
+  tmp_username: ""

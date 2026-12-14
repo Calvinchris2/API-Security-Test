@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{admin_base_url}}/admin/users"
+method: GET
+headers:
+  Authorization: Bearer {{admin_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 and 3+ users", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.users.length).to.be.at.least(3);
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 11000

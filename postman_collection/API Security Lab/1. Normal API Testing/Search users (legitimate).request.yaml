@@ -1,0 +1,25 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/search?q=ali"
+method: GET
+headers:
+  Authorization: Bearer {{user_token}}
+queryParams:
+  q: ali
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 and alice found", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.results.map(r => r.username)).to.include('alice');
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 10000

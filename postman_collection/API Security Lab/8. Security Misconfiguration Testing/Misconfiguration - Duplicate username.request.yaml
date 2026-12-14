@@ -1,0 +1,29 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "alice", "password": "Alice@123", "email": "dup@example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: 500 with stack trace", function () {
+      pm.response.to.have.status(500);
+      pm.expect(body.trace).to.include('IntegrityError');
+      });
+      } else {
+      pm.test("SECURE: Clean 409, no internals", function () {
+      pm.response.to.have.status(409);
+      pm.expect(text).to.not.include('Traceback');
+      });
+      }
+    language: text/javascript
+order: 2000

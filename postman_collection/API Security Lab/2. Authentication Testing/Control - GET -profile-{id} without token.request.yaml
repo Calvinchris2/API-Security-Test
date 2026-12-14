@@ -1,0 +1,21 @@
+$kind: http-request
+name: Control - GET /profile/{id} without token
+description: ""
+url: "{{user_base_url}}/profile/{{user_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("401 (this endpoint is protected in both versions)", function () {
+      pm.response.to.have.status(401);
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 8000

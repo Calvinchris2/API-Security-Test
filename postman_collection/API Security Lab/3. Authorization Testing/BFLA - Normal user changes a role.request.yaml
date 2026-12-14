@@ -1,0 +1,29 @@
+$kind: http-request
+description: ""
+url: "{{admin_base_url}}/admin/users/{{temp_user_id}}/role"
+method: PUT
+headers:
+  Authorization: Bearer {{user_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"role": "admin"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Normal user changed a role", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.role).to.eql('admin');
+      });
+      } else {
+      pm.test("SECURE: 403 Forbidden", function () {
+      pm.response.to.have.status(403);
+      });
+      }
+    language: text/javascript
+order: 7000

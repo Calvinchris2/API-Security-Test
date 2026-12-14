@@ -1,0 +1,27 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/profile/{{user_id}}"
+method: PUT
+headers:
+  Authorization: Bearer {{user_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email": "alice@example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("200 OK", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.email).to.eql('alice@example.com');
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 9000

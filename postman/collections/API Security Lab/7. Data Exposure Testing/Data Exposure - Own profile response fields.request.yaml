@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{user_base_url}}/profile/{{user_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{user_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Password and internal notes are exposed", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body).to.have.property('password');
+      pm.expect(body).to.have.property('internal_notes');
+      });
+      } else {
+      pm.test("SECURE: Only safe fields returned", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body).to.not.have.property('password');
+      pm.expect(body).to.not.have.property('internal_notes');
+      });
+      }
+    language: text/javascript
+order: 1000

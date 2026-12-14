@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{admin_base_url}}/admin/users"
+method: GET
+headers:
+  Authorization: Bearer {{admin_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Every user object contains the password", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.users[0]).to.have.property('password');
+      });
+      } else {
+      pm.test("SECURE: No password field in any user", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.users.every(u => !('password' in u))).to.be.true;
+      });
+      }
+    language: text/javascript
+order: 2000

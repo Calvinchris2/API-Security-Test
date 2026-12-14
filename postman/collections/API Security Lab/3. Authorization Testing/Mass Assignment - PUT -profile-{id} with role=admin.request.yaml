@@ -1,0 +1,44 @@
+$kind: http-request
+name: Mass Assignment - PUT /profile/{id} with role=admin
+url: "{{user_base_url}}/profile/{{ma_user_id}}"
+method: PUT
+headers:
+  Authorization: Bearer {{ma_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"role": "admin", "account_status": "active"}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      const base = pm.variables.get("user_base_url");
+      const u = "ma" + Date.now() + Math.floor(Math.random() * 1000);
+      const post = (path, body, cb) => pm.sendRequest({url: base + path, method: "POST",
+        header: {"Content-Type": "application/json"}, body: {mode: "raw", raw: JSON.stringify(body)}}, cb);
+      post("/register", {username: u, password: "Mass@1234", email: u + "@example.com"}, (e, r) => {
+        const id = r.json().id;
+        post("/login", {username: u, password: "Mass@1234"}, (e2, r2) => {
+          pm.variables.set("ma_token", r2.json().token);
+          pm.variables.set("ma_user_id", id);
+        });
+      });
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Normal user promotes themself to admin", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.role).to.eql('admin');
+      });
+      } else {
+      pm.test("SECURE: Restricted field rejected with 400", function () {
+      pm.response.to.have.status(400);
+      pm.expect(body.error).to.include('role');
+      });
+      }
+    language: text/javascript
+order: 3000

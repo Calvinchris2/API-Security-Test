@@ -1,0 +1,22 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/me"
+method: GET
+headers:
+  Authorization: Bearer abc.def.ghi
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      pm.test("Garbage token rejected with 401", function () {
+      pm.response.to.have.status(401);
+      });
+      if (mode === "vulnerable") {
+
+      } else {
+
+      }
+    language: text/javascript
+order: 5000

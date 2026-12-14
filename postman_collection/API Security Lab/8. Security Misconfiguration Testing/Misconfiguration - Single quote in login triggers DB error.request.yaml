@@ -1,0 +1,32 @@
+$kind: http-request
+description: ""
+url: "{{user_base_url}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\"username\": \"'\", \"password\": \"x\"}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: 500 response leaks stack trace, file path and DB path", function () {
+      pm.response.to.have.status(500);
+      pm.expect(body.trace).to.include('Traceback');
+      pm.expect(body.database).to.include('vulnerable_users.db');
+      });
+      } else {
+      pm.test("SECURE: Generic 401, no technical details", function () {
+      pm.response.to.have.status(401);
+      pm.expect(text).to.not.include('Traceback');
+      pm.expect(text).to.not.include('.py');
+      pm.expect(text).to.not.include('sqlite');
+      });
+      }
+    language: text/javascript
+order: 1000

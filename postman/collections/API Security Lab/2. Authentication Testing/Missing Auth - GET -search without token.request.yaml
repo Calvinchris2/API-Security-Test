@@ -1,0 +1,25 @@
+$kind: http-request
+name: Missing Auth - GET /search without token
+url: "{{user_base_url}}/search?q=al"
+method: GET
+queryParams:
+  q: al
+scripts:
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: Search works with no token", function () {
+      pm.response.to.have.status(200);
+      pm.expect(body.results).to.be.an('array').that.is.not.empty;
+      });
+      } else {
+      pm.test("SECURE: 401 Authentication required", function () {
+      pm.response.to.have.status(401);
+      });
+      }
+    language: text/javascript
+order: 7000

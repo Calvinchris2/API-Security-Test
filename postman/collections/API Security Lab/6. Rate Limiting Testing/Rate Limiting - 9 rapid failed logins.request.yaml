@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{user_base_url}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"username": "ratelimit_target", "password": "wrong-final"}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      const url = pm.variables.get("user_base_url") + "/login";
+      const n = 8; let done = 0; const codes = [];
+      for (let i = 0; i < n; i++) {
+        pm.sendRequest({url: url, method: "POST", header: {"Content-Type": "application/json"},
+          body: {mode: "raw", raw: JSON.stringify({username: "ratelimit_target", password: "wrong" + i})}},
+          (err, res) => { codes.push(err ? 0 : res.code); done++;
+            if (done === n) { pm.variables.set("rl_codes", JSON.stringify(codes)); } });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const mode = pm.variables.get("mode") || "vulnerable";
+      let body = {}; try { body = pm.response.json(); } catch (e) {}
+      const text = pm.response.text();
+      const codes = JSON.parse(pm.variables.get("rl_codes") || "[]");
+      if (mode === "vulnerable") {
+      pm.test("VULNERABLE: No request is ever throttled (no HTTP 429)", function () {
+      pm.expect(codes.length).to.eql(8);
+      pm.expect(codes).to.not.include(429);
+      pm.expect(pm.response.code).to.eql(401);
+      });
+      } else {
+      pm.test("SECURE: Attempts beyond the limit get HTTP 429", function () {
+      pm.expect(codes).to.include(429);
+      pm.response.to.have.status(429);
+      });
+      }
+    language: text/javascript
+order: 1000

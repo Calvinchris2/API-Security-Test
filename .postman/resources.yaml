@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: cae650d6-e658-4f22-809b-61e6a55d0162
+
+localResources:
+  environments: []
+  collections:
+    - ../postman_collection/API Security Lab
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/API Security Lab: 207e2b9d-47b7-4126-bad3-f2117210aa88
